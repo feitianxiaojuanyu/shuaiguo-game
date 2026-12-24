@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FFDDEC">
+<title>甩锅大作战 · 奶娃锅不背</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-state="menu">
+  <audio id="laughAudio" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SbeIbQ7bMoOzjcxkVuacCNFBngd" preload="auto"></audio>
+  <canvas id="game" role="img" aria-label="奶娃锅从头顶飞下来，接住再甩回去"></canvas>
+
+  <!-- ===== 顶部按钮 ===== -->
+  <div class="corner-controls">
+    <button id="pauseBtn" class="round-btn is-hidden" type="button" aria-label="暂停游戏" title="暂停（P）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.4" height="15" rx="2" fill="currentColor"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="2" fill="currentColor"/></svg>
+    </button>
+    <button id="muteBtn" class="round-btn" type="button" aria-label="静音" aria-pressed="false" title="声音（M）">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 4 9.5Z" fill="currentColor"/><path d="M15.2 8.4a5.2 5.2 0 0 1 0 7.2M17.8 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4a1.5 1.5 0 0 1-1.5-1.5v-2A1.5 1.5 0 0 1 4 9.5Z" fill="currentColor"/><path d="m15.5 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hud is-hidden" aria-hidden="true">
+    <div class="hud-left">
+      <div id="hearts" class="hud-chip hearts" aria-label="剩余生命"></div>
+      <div class="hud-chip score-chip"><span>得分</span><b id="score">0</b></div>
+      <div id="comboChip" class="combo-chip is-hidden">连甩<b id="combo">0</b></div>
+      <div id="heldChip" class="held-chip is-hidden">手里：平底锅</div>
+    </div>
+  </div>
+
+  <div id="playHint" class="play-hint">点一下 / 空格 接住奶娃锅</div>
+
+  <!-- ===== 开始界面 ===== -->
+  <section id="startScreen" class="overlay start-overlay" aria-label="游戏开始界面">
+    <div id="startHero" class="hero">
+      <div class="eyebrow"><span class="dot"></span> 奶娃锅警告 · 2D 甩锅小游戏</div>
+      <h1>甩锅<span>大作战</span></h1>
+      <p>奶娃锅飞来，接住再甩回去！</p>
+      <div class="best-chip">最高分 <b id="menuBest">0</b></div>
+    </div>
+    <div id="startDock" class="start-dock">
+      <div class="howto" aria-label="操作说明">
+        <div class="how-item">
+          <span class="num">1</span>
+          <div class="how-text"><b>接锅</b><span>飞到面前时<br>点一下 / 空格</span></div>
+        </div>
+        <div class="how-item">
+          <span class="num">2</span>
+          <div class="how-text"><b>甩锅</b><span>拖向头顶目标<br>或方向键 + 空格</span></div>
+        </div>
+        <div class="how-item">
+          <span class="num">3</span>
+          <div class="how-text"><b>小心高压锅</b><span>烫手！<br>接住快点甩出去</span></div>
+        </div>
+      </div>
+      <button id="startBtn" class="btn-primary" type="button">
+        <span>开始甩锅</span>
+        <small>或按 空格 / Enter</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== 暂停界面 ===== -->
+  <section id="pauseScreen" class="overlay modal-overlay is-hidden" aria-label="游戏暂停">
+    <div class="dialog">
+      <div class="dialog-badge">暂停中</div>
+      <h2>先放下锅歇会儿～</h2>
+      <p class="dialog-desc">奶娃锅悬在半空，等你回来继续甩。</p>
+      <div class="dialog-score"><span>当前得分</span><b id="pauseScore">0</b></div>
+      <div class="dialog-actions">
+        <button id="resumeBtn" class="btn-primary" type="button"><span>继续甩锅</span><small>空格 / Enter</small></button>
+        <div class="dialog-row">
+          <button id="pauseRestartBtn" class="btn-ghost" type="button">重新开始</button>
+          <button id="pauseHomeBtn" class="btn-text" type="button">回到首页</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 结束界面 ===== -->
+  <section id="overScreen" class="overlay modal-overlay is-hidden" aria-label="游戏结束">
+    <div class="dialog">
+      <div class="dialog-badge">本局结束</div>
+      <h2>被奶娃锅扣懵了！</h2>
+      <p class="dialog-desc">没关系，甩锅这种事，多练练脸皮就厚了。</p>
+      <div class="dialog-score"><span>本局得分</span><b id="overScore">0</b></div>
+      <div id="newBest" class="new-best is-hidden">新纪录！甩锅王就是你</div>
+      <div class="stats-grid">
+        <div class="stat"><span>最高连甩</span><b id="overCombo">×0</b></div>
+        <div class="stat"><span>甩锅命中率</span><b id="overAcc">0%</b></div>
+        <div class="stat"><span>坚持时间</span><b id="overTime">0.0s</b></div>
+      </div>
+      <div class="dialog-actions">
+        <button id="overAgainBtn" class="btn-primary" type="button"><span>再来一局</span><small>空格 / Enter</small></button>
+        <div class="dialog-row">
+          <button id="overHomeBtn" class="btn-text" type="button">回到首页</button>
+          <span class="dialog-desc" style="font-size:12px;">最高分 <b id="overBest" style="color:#E45A2E;">0</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script src="./core.js"></script>
+<script src="./draw.js"></script>
+<script src="./play.js"></script>
+<script src="./main.js"></script>
+</body>
+</html>
